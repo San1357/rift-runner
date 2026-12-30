@@ -37,7 +37,12 @@ body.shadow article{border-color:#e982fd;box-shadow:0 0 35px #b419ef50}
 <div id=mission><span id=zone></span><div id=choose><button id=normal>Normal</button><button id=hard>Hard</button><button id=shadow>Shadow</button></div><span id=hunt></span></div><div id=voidbar hidden></div><article><canvas id=board width=1020 height=660 aria-label="Maze. Move the white robot with arrows, WASD or swipes."></canvas><div id=cover hidden><h2 id=head></h2><p id=detail></p><span id=reward></span><button id=go></button><button id=confirm hidden>Start new run</button></div></article>
 <footer><span id=tip></span><button id=break hidden>Breach · B</button><button id=freeze>Freeze · F</button><button id=echo>⚡ Echo · Space</button></footer>
 <div id=pad><button data-d=0>←</button><button data-d=1>↑</button><button data-d=2>↓</button><button data-d=3>→</button></div>
-<div id=guide><span id=shadowhelp hidden><b>Shadow</b> • Collect crystals in order. Pink masks replay your moves. Avoid the pink X on your next step. Lure drones into a mask to stun them for 3 seconds. Press B or Breach, then move into an interior wall to smash it. Each crystal refills your charge. </span>Move with <strong>WASD / arrows</strong> or swipe. Grab 3 cyan crystals, then enter the green gate. Use <strong>Echo</strong> to lure drones away. Press again within 3s to swap places. Grab the gold star to hunt drones for 6s. Tag both for a combo! Dodge flashing red targets. Purple rings teleport you. <b>F</b> freezes drones and traps for 3s once you have two crystals. Your clock keeps running. After crystal 3, grab the optional pink crown and escape before its timer ends without taking a hit for <b>+1,000</b>. Drones speed up during the crown run. Gold bolts boost speed, blue shields block hits and clocks add 10s.</div></main>
+<div id=guide><span id=shadowhelp hidden><b>Shadow</b> • Collect crystals in order. Pink masks replay your moves. Avoid the pink X on your next step. Lure drones into a mask to stun them for 3 seconds. Press B or Breach, then move into an interior wall to smash it. Each crystal refills your charge. </span>Move with <strong>WASD / arrows</strong> or swipe. Grab 3 cyan crystals, then enter the green gate. Use <strong>Echo</strong> to lure drones away. Press again within 3s to swap places. Grab the gold star to hunt drones for 6s. Tag both for a combo! Dodge flashing red targets. Purple rings teleport you. <b>F</b> freezes drones and traps for 3s once you have two crystals. Your clock keeps running. After crystal 3, grab the optional pink crown and escape before its timer ends without taking a hit for <b>+1,000</b>. Drones speed up during the crown run. Gold bolts boost speed, blue shields block hits and clocks add 10s.</div><div id="traffic" hidden style="text-align:center;font:600 13px/1.8 Arial;color:#cecbea;margin:12px auto 0">
+  Visitors <strong id="visitTotal" style="color:#52f7ff">–</strong> &nbsp; · &nbsp;
+  Players <strong id="playTotal" style="color:#ff93f4">–</strong>
+  <div id="counterNote" style="font-size:12px"></div>
+</div>
+</main>
 <script>
 const $=id=>document.getElementById(id),c=$('board').getContext('2d'),D=[-1,-17,17,1]
 let musicOn=false,musicTimer,audio
@@ -188,7 +193,7 @@ let n=p+d
 if(!free(n)){
 if(!armed||!charge||n<=16||n>=170||n%17===0||n%17===16)return
 grid[n]=0;cached=null;armed=charge=false;burst(n,'#f9b3ff');fx(170,.2);say('Shortcut opened!')
-}trail.push({i:p,life:.32});p+=d
+}window.dispatchEvent(new Event("rr-move"));trail.push({i:p,life:.32});p+=d
 if(rifts.includes(p)){burst(p,'#cb61ff');p=rifts[1-rifts.indexOf(p)];fx(440,.25);say('Rift jump!')}
 resolveTile()}
 function resolveTile(){
@@ -333,4 +338,47 @@ $('board').onpointermove=e=>{if(!drag)return;let x=e.clientX-drag[0],y=e.clientY
 onpointerup=onpointercancel=()=>{held=drag=null}
 setup();let last=performance.now()
 function frame(now){update(Math.min(.1,(now-last)/1000));last=now;draw(now);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script><script>;(()=>{
+ const api='https://rift-runner.violetbead2048.chatgpt.site/api/traffic'
+ const el=id=>document.getElementById(id)
+ const box=el('traffic'), note=el('counterNote')
+ let id,excluded=false,played=false,queue=Promise.resolve()
+ const ownerKey='rr.ignore',browserKey='rr.browser'
+ function mode(){
+   try{
+     if(location.hash==='#owner')localStorage.setItem(ownerKey,'1')
+     if(location.hash==='#count-me')localStorage.removeItem(ownerKey)
+     excluded=localStorage.getItem(ownerKey)==='1'
+     id=localStorage.getItem(browserKey)
+     if(!excluded&&!id){
+       localStorage.setItem(browserKey,crypto.randomUUID())
+       id=localStorage.getItem(browserKey)
+     }
+   }catch{excluded=location.hash==='#owner'||excluded;id=null}
+   if(excluded){box.hidden=false;note.textContent='This browser is excluded.'}
+ }
+ function sync(action){
+   queue=queue.then(async()=>{
+     if(!excluded && (document.visibilityState==='hidden'||navigator.webdriver))return
+     const event=excluded?'exclude':action
+     const options={credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(8000)}
+     if(id && event)Object.assign(options,{method:'POST',body:event+':'+id})
+     const r=await fetch(api,options)
+     if(!r.ok)throw Error()
+     const data=await r.json()
+     if(!Number.isSafeInteger(data.visitors)||!Number.isSafeInteger(data.players))throw Error()
+     el('visitTotal').textContent=data.visitors.toLocaleString()
+     el('playTotal').textContent=data.players.toLocaleString()
+     box.hidden=false
+     note.textContent=excluded?'This browser is excluded.':'Counted once per browser on each site.'
+   }).catch(()=>{if(excluded)note.textContent='Excluded locally · Stats unavailable. Refresh to retry.'})
+ }
+ mode()
+ const visit=()=>sync(played?'play':'visit')
+ window.addEventListener('rr-move',()=>{played=true;visit()},{once:true})
+ window.addEventListener('hashchange',()=>{mode();visit()})
+ window.addEventListener('storage',e=>{if(e.key===ownerKey){mode();visit()}})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)visit()})
+ visit()
+})()
 </script></html>
