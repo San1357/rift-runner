@@ -1,5 +1,9 @@
 # Rift Runner · Quantum Maze
 
+![Game visitors](https://rift-runner.violetbead2048.chatgpt.site/badges/visitors.svg) ![Game players](https://rift-runner.violetbead2048.chatgpt.site/badges/players.svg)
+
+Visitors opened the game. Players made at least one move. Both totals count each browser once per game site. Viewing this README doesn't add a visit. [Latest counts](https://rift-runner.violetbead2048.chatgpt.site/api/traffic)
+
 [Play Rift Runner](https://san1357.github.io/rift-runner/)
 
 If the main link doesn’t open, try [Rift Runner](https://rift-runner.violetbead2048.chatgpt.site/) on the backup site.
@@ -8,7 +12,7 @@ Collect three crystals and reach the green gate before time runs out. Dodge dron
 
 ## Play locally
 
-Open index.html in a modern browser. The game uses Canvas and Web Audio and has no external dependencies. Best scores stay in your browser.
+Open index.html in a modern browser. The game uses Canvas and Web Audio and can run offline. The shared counters require an internet connection. Best scores stay in your browser.
 
 ## Controls
 
