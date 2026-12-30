@@ -2,6 +2,8 @@
 
 [Play Rift Runner](https://san1357.github.io/rift-runner/)
 
+If the main link doesn’t open, try [Rift Runner](https://rift-runner.violetbead2048.chatgpt.site/) on the backup site.
+
 Collect three crystals and reach the green gate before time runs out. Dodge drones, bait them with a decoy, or pick up the gold star to chase them. Take the optional pink crown to risk a faster chase for 1,000 bonus points.
 
 ## Play locally
