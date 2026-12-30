@@ -1,6 +1,6 @@
 # Rift Runner · Quantum Maze
 
-[Play Rift Runner](https://rift-runner-quantum-7q35.violetbead2048.chatgpt.site/)
+[Play Rift Runner](https://san1357.github.io/rift-runner/)
 
 Collect three crystals and reach the green gate before time runs out. Dodge drones, bait them with a decoy, or pick up the gold star to chase them. Take the optional pink crown to risk a faster chase for 1,000 bonus points.
 
@@ -20,4 +20,4 @@ Open index.html in a modern browser. The game uses Canvas and Web Audio and has 
 
 Normal and Hard each have ten sectors. Hard gives you two lives and faster drones. Shadow adds ten maze layouts, numbered crystals and copies that retrace your steps. Lure a drone into a copy to stun it.
 
-Built by Aayush Gupta with ChatGPT.
+Built by Aayush Gupta.
